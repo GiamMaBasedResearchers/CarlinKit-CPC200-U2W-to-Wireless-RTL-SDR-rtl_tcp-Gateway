@@ -135,14 +135,20 @@ EOF
 
 ## 4. Connecting Your SDR Client
 
-1. Wait ~20–25 seconds after powering on the CarlinKit.
-2. Connect your PC or smartphone to the CarlinKit Wi-Fi network (`12345678`).
-   * *Mobile Tip:* If using Android/iOS, disable mobile data or confirm *"Stay connected"* when prompted that the Wi-Fi network has no internet access.
-3. Open **SDR++** (recommended for both Desktop and Android), **SDR#**, or **GQRX**:
-   * **Source:** `RTL-TCP` (or `RTL-SDR (TCP)`)
+Because `rtl_tcp` uses a standard TCP/IP socket protocol, this gateway is natively cross-platform and works seamlessly across **Windows, Linux, macOS, Android, and iOS/iPadOS** (making it especially useful on iPhone and iPad, where direct USB RTL-SDR dongles are unsupported by iOS).
+
+1. Wait ~20–25 seconds after powering on the CarlinKit for the Wi-Fi Access Point and `rtl_tcp` daemon to initialize.
+2. Connect your device to the CarlinKit Wi-Fi network (default password: `12345678`).
+   * *Mobile Tip (iOS & Android):* Disable mobile data, turn off *Wi-Fi Assist* (iOS), or tap *"Stay connected"* (Android) when prompted that the Wi-Fi network has no internet access, so traffic routes properly to `192.168.50.2`.
+3. Open your preferred SDR client and select **`RTL-TCP`** (or **`RTL-SDR (TCP)`**) as the input source:
+   * **Windows / Linux / macOS / Android:** [SDR++](https://github.com/AlexandreRouma/SDRPlusPlus), **SDR#**, **GQRX**, or **CubicSDR**
+   * **iOS / iPadOS (iPhone & iPad):** **SDR Receiver**, **iSDR**, or **RTL-TCP**
+4. Enter the gateway network details:
    * **Host / IP:** `192.168.50.2`
    * **Port:** `14423`
-4. Click **Play / Start** and increase the **RF Gain** slider (e.g., `30–40 dB`, as `RTL-TCP` defaults to `0 dB` gain on initial connection).
+5. Click **Play / Start** and increase the **RF Gain** slider (e.g., `30–40 dB`, as `RTL-TCP` defaults to `0 dB` gain on initial connection).
+
+> **Streaming Stability Note:** Unlike low-cost Wi-Fi microcontroller bridges that frequently suffer from audio dropouts or sample loss, this gateway leverages the CarlinKit kernel's pre-configured **16 MB TCP send/receive buffers** (`rmem_max` / `wmem_max`) and dual-band Wi-Fi radio, ensuring smooth, uninterrupted I/Q streaming at **1.024–2.4 MSPS** across desktop and mobile clients.
 
 ---
 
