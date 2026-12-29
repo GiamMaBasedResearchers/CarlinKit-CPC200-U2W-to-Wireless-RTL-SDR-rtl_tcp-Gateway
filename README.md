@@ -37,7 +37,7 @@ While early CPC200-U2W revisions used an Atmel AT91SAM9260 (ARM9), newer hardwar
 
 ### Step 1: Unlock Root SSH Access via Custom Firmware
 
-1. Download the unlocked custom firmware for the U2W from [ludwig-v/wireless-carplay-dongle-reverse-engineering]([https://github.com](https://github.com/ludwig-v/wireless-carplay-dongle-reverse-engineering).
+1. Download the unlocked custom firmware for the U2W from [ludwig-v/wireless-carplay-dongle-reverse-engineering](https://github.com/ludwig-v/wireless-carplay-dongle-reverse-engineering).
    * Depending on your hardware revision, use **`U2W_AUTOKIT_Update.img`** (from the `_AUTOKIT` directory—required even on some Green UI `2022.x` units) or **`U2W_Update.img`** (from the `LEGACY` directory).
 2. Copy the `.img` file to the root directory of your FAT32 USB flash drive.
 3. Plug the flash drive into the CarlinKit's female USB-A port and connect the dongle to a stable 5V USB power source.
