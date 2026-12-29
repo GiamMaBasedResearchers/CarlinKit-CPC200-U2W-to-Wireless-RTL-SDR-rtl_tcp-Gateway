@@ -1,2 +1,177 @@
-# CarlinKit-CPC200-U2W-to-Wireless-RTL-SDR-rtl_tcp-Gateway
-Turn a CarlinKit CPC200-U2W (CarlinKit 3.0) wireless CarPlay adapter into a standalone, headless Wi-Fi RTL-SDR (rtl_tcp) server.
+# CarlinKit CPC200-U2W to Wireless RTL-SDR (`rtl_tcp`) Gateway
+
+<img width="1832" height="3238" alt="image" src="https://github.com/user-attachments/assets/46fb0473-99c7-467c-b96e-7241ff4f3464" />
+
+Turn a CarlinKit CPC200-U2W (CarlinKit 3.0) wireless CarPlay adapter into a standalone, headless **Wi-Fi RTL-SDR (`rtl_tcp`) server**.
+
+By unlocking root SSH access on the dongle's embedded Linux OS and cross-compiling a static `rtl_tcp` binary for its **ARMv7 (i.MX6UL)** processor, you can mount the dongle right next to your antenna (powered via a 5V USB supply or power bank) and stream raw I/Q radio data over Wi-Fi to **SDR++**, **SDR#**, **GQRX**, or **SDR Touch**—eliminating coaxial cable loss.
+
+<img width="2772" height="1240" alt="image" src="https://github.com/user-attachments/assets/44183d27-6b84-437a-a4e1-6828bbf9a04a" />
+
+---
+
+## 1. Target Hardware Specifications
+
+While early CPC200-U2W revisions used an Atmel AT91SAM9260 (ARM9), newer hardware revisions (including units shipped with `2022.01.24` firmware) feature a significantly more capable SoC:
+
+* **SoC / CPU:** Freescale / NXP **i.MX6 UltraLite** (ARM Cortex-A7, `armv7l`, NEON & VFPv4, USB 2.0 Hi-Speed Host)
+* **Kernel:** Embedded Linux `3.14.52` (pre-configured with 16 MB TCP send/receive buffers)
+* **Wi-Fi / BT:** Dual-Band 2.4 GHz / 5 GHz (Realtek 8822BS or Broadcom 4354S) + BT 4.1
+* **Storage & Memory:** ~12.5 MB SPI Flash (`/dev/root`) / ~128 MB RAM (~60 MB `tmpfs`)
+* **Default Network:** AP Mode at `192.168.50.2` (Default Wi-Fi password: `12345678`)
+
+> **Performance Note:** Thanks to the i.MX6UL's USB 2.0 Hi-Speed controller and 16 MB kernel TCP buffers, the dongle easily sustains sample rates up to **2.4 MSPS** over Wi-Fi without dropping samples.
+
+---
+
+## 2. Prerequisites
+
+* A **CarlinKit CPC200-U2W** (tested on a unit originally running firmware `2022.01.24` with Green UI).
+* An **RTL-SDR dongle** (e.g., RTL2832U + R820T/R820T2).
+* A small **USB flash drive** (≤ 32 GB, formatted as **FAT32** with MBR partition table).
+* A Linux environment (Ubuntu/Debian, WSL2, or Live USB) with `gcc-arm-linux-gnueabihf` to cross-compile the static `rtl_tcp` binary (optional if using the pre-compiled binary in this repository).
+
+---
+
+## 3. Step-by-Step Guide
+
+### Step 1: Unlock Root SSH Access via Custom Firmware
+
+1. Download the unlocked custom firmware for the U2W from [ludwig-v/wireless-carplay-dongle-reverse-engineering](https://github.com).
+   * Depending on your hardware revision, use **`U2W_AUTOKIT_Update.img`** (from the `_AUTOKIT` directory—required even on some Green UI `2022.x` units) or **`U2W_Update.img`** (from the `LEGACY` directory).
+2. Copy the `.img` file to the root directory of your FAT32 USB flash drive.
+3. Plug the flash drive into the CarlinKit's female USB-A port and connect the dongle to a stable 5V USB power source.
+4. Wait **2–4 minutes** while the status LED alternates **red and green**. Do not unplug power during flashing.
+5. Once the LED returns solid and the dongle reboots, remove the USB flash drive.
+6. Connect your PC to the CarlinKit Wi-Fi network (password: `12345678`) and verify root SSH access:
+
+```bash
+ssh root@192.168.50.2
+```
+
+---
+
+### Step 2: Cross-Compile Static `rtl_tcp` for ARMv7 (`armv7l`)
+
+Because the CarlinKit runs a minimal embedded rootfs with an older `glibc` and limited flash space (~1.2 MB free), `rtl_tcp` must be compiled **statically** (`-static`) with `libusb-1.0` embedded and stripped of debug symbols (~635 KB final size).
+
+> **Pre-compiled Binary Available:** A ready-to-use, statically linked `rtl_tcp` binary (`armv7l`, stripped to ~635 KB) is included directly in the root of this repository. You can skip compilation and jump straight to **Step 3** unless you wish to build it from source.
+
+On a Debian/Ubuntu host (or WSL2):
+
+```bash
+# 1. Install cross-compilation toolchain and build tools
+sudo apt update && sudo apt install -y \
+  git cmake build-essential gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
+  autoconf libtool pkg-config
+
+# 2. Cross-compile static libusb-1.0 (without udev)
+git clone https://github.com
+cd libusb
+./autogen.sh \
+  --host=arm-linux-gnueabihf \
+  --prefix=/tmp/arm-sysroot \
+  --enable-static \
+  --disable-shared \
+  --disable-udev
+make -j$(nproc) && make install
+cd ..
+
+# 3. Cross-compile static librtlsdr / rtl_tcp
+git clone https://github.com
+mkdir -p rtl-sdr/build && cd rtl-sdr/build
+cmake .. \
+  -DCMAKE_C_COMPILER=arm-linux-gnueabihf-gcc \
+  -DCMAKE_INSTALL_PREFIX=/tmp/arm-sysroot \
+  -DLIBUSB_INCLUDE_DIRS=/tmp/arm-sysroot/include/libusb-1.0 \
+  -DLIBUSB_LIBRARIES=/tmp/arm-sysroot/lib/libusb-1.0.a \
+  -DCMAKE_EXE_LINKER_FLAGS="-static -lpthread" \
+  -DENABLE_ZEROCOPY=OFF
+make -j$(nproc) rtl_tcp
+
+# 4. Strip symbols to minimize binary footprint (~635 KB)
+arm-linux-gnueabihf-strip src/rtl_tcp
+```
+
+---
+
+### Step 3: Deploy and Configure Autostart
+
+1. Copy the compiled `rtl_tcp` binary directly into the CarlinKit's persistent flash (`/usr/sbin/`):
+
+```bash
+scp rtl_tcp root@192.168.50.2:/usr/sbin/rtl_tcp
+```
+
+2. Log in via SSH (`ssh root@192.168.50.2`), set executable permissions, and verify free flash space:
+
+```sh
+chmod +x /usr/sbin/rtl_tcp
+df -h /
+```
+
+3. Back up the original startup script and configure `rtl_tcp` to launch automatically at boot:
+
+```sh
+cp /script/start_main_service.sh /etc/start_main_service.sh.bak
+
+cat << 'EOF' >> /script/start_main_service.sh
+
+(
+  sleep 20
+  killall -9 ARMadb-driver 2>/dev/null
+  /usr/sbin/rtl_tcp -a 0.0.0.0 -p 14423 -s 1024000 &
+) &
+EOF
+```
+
+<img width="967" height="236" alt="image" src="https://github.com/user-attachments/assets/462ba19b-6d9f-409d-a746-795bbec36ee2" />
+
+> **Important Technical Caveat:** Do **not** comment out `runMainProcess ARMadb-driver` in `/script/start_main_service.sh`. On this firmware, `ARMadb-driver` initializes the Wi-Fi Access Point (`hostapd`). Waiting 20 seconds (`sleep 20`) allows the Wi-Fi AP to come up cleanly before terminating `ARMadb-driver` to free ~43 MB of RAM and release the USB host interface for `rtl_tcp`.
+
+4. Power-cycle the dongle (unplug 5V power for 5 seconds and reconnect with the RTL-SDR attached).
+
+---
+
+## 4. Connecting Your SDR Client
+
+1. Wait ~20–25 seconds after powering on the CarlinKit.
+2. Connect your PC or smartphone to the CarlinKit Wi-Fi network (`12345678`).
+   * *Mobile Tip:* If using Android/iOS, disable mobile data or confirm *"Stay connected"* when prompted that the Wi-Fi network has no internet access.
+3. Open **SDR++** (recommended for both Desktop and Android), **SDR#**, or **GQRX**:
+   * **Source:** `RTL-TCP` (or `RTL-SDR (TCP)`)
+   * **Host / IP:** `192.168.50.2`
+   * **Port:** `14423`
+4. Click **Play / Start** and increase the **RF Gain** slider (e.g., `30–40 dB`, as `RTL-TCP` defaults to `0 dB` gain on initial connection).
+
+---
+
+## 5. Hardware & Power Considerations
+
+* **Power Supply:** Driving both the dual-band Wi-Fi radio and an RTL-SDR dongle requires a solid **5V / 2A** power supply. If you experience USB dropouts or PLL unlock errors, use a powered USB hub or a USB Y-splitter cable to feed clean 5V power directly to the RTL-SDR.
+* **Recovery:** If you ever need to revert the dongle back to standard wireless CarPlay mode, SSH into the device and run:
+
+```sh
+cp /etc/start_main_service.sh.bak /script/start_main_service.sh
+rm -f /usr/sbin/rtl_tcp
+```
+
+Alternatively, place a different firmware version `.img` on a FAT32 USB flash drive to trigger a full bootloader reflash.
+
+---
+
+<img width="1832" height="3098" alt="image" src="https://github.com/user-attachments/assets/53f443d9-600a-4da2-9652-24a0fd875f25" />
+
+<img width="1832" height="3379" alt="image" src="https://github.com/user-attachments/assets/101e1657-c7af-4fdb-8e51-7da4f8785ec7" />
+
+
+## Credits & References
+
+* Firmware reverse engineering, custom images, and SSH access methods by [ludwig-v/wireless-carplay-dongle-reverse-engineering](https://github.com).
+* `rtl-sdr` / `rtl_tcp` userspace driver by [Osmocom](https://github.com).
+
+This application is for educational and navigation enthusiast purposes only. May contain errors or incomplete information.
+
+This code provide from: "GiamMa-based researchers SDR R&D IoT" | @GiammaIoT2 License
+
+This project is provided for research and educational purposes.
