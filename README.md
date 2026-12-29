@@ -167,8 +167,9 @@ Alternatively, place a different firmware version `.img` on a FAT32 USB flash dr
 
 ## Credits & References
 
-* Firmware reverse engineering, custom images, and SSH access methods by [ludwig-v/wireless-carplay-dongle-reverse-engineering](https://github.com).
-* `rtl-sdr` / `rtl_tcp` userspace driver by [Osmocom](https://github.com).
+* Firmware reverse engineering, custom images, and SSH access methods by [ludwig-v/wireless-carplay-dongle-reverse-engineering](https://github.com/ludwig-v/wireless-carplay-dongle-reverse-engineering).
+* `rtl-sdr` / `rtl_tcp` userspace driver by [Osmocom](https://github.com/osmocom/rtl-sdr).
+
 
 This application is for educational and navigation enthusiast purposes only. May contain errors or incomplete information.
 
