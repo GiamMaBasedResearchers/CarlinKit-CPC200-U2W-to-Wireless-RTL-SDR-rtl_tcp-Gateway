@@ -154,10 +154,12 @@ Because `rtl_tcp` uses a standard TCP/IP socket protocol, this gateway is native
 
 ---
 
-## 5. Hardware & Power Considerations
+## 5. Hardware, HF & L-Band Power Considerations
 
-* **Power Supply:** Driving both the dual-band Wi-Fi radio and an RTL-SDR dongle requires a solid **5V / 2A** power supply. If you experience USB dropouts or PLL unlock errors, use a powered USB hub or a USB Y-splitter cable to feed clean 5V power directly to the RTL-SDR.
-* **Recovery:** If you ever need to revert the dongle back to standard wireless CarPlay mode, SSH into the device and run:
+* **HF Bands (Direct Sampling on RTL-SDR V3):** Shortwave reception (500 kHz – 24 MHz) works natively over `rtl_tcp`. Enable **Direct Sampling (Q-Branch)** directly in your SDR client's source settings (remember to switch it back to *Disabled* for VHF/UHF/L-Band).
+* **Bias-T & External LNA / Active Antennas (e.g., L-Band):** The included `rtl_tcp` binary supports remote Bias-T toggling (`4.5V` DC on the SMA port) via your SDR client (`Bias-T` checkbox in SDR++ / SDR#) or via CLI flag `-T 1` at startup. Ideal for mast-mounted LNAs and active L-Band patch antennas (1.5–1.7 GHz) without running extra power cables.
+* **Power Supply & Current Draw:** Driving the dual-band Wi-Fi radio, an RTL-SDR V3, **and** an active LNA via Bias-T increases total current draw (~450–600 mA). Use a clean, regulated **5V / 2A** power supply (or a powered USB hub / USB Y-splitter cable) to prevent voltage drops, USB disconnects, or R820T2 PLL unlock errors.
+
 
 ```sh
 cp /etc/start_main_service.sh.bak /script/start_main_service.sh
