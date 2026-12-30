@@ -37,6 +37,18 @@ The table below compares the repurposed **CarlinKit CPC200-U2W** against traditi
 | **ESP32-P4 High-Speed MCU** *(SAMS0N1TE/esp32p4-rtl-sdr-v4 / davidcoulson/esphome-rtl433)* | RISC-V Dual-Core (400 MHz), 32 MB PSRAM, USB 2.0 Hi-Speed (480 Mbps), external Wi-Fi/Eth | **2.0 – 2.4 MSPS** *(USB 2.0 capable)* | **~0.8 – 1.5 W** *(160 – 300 mA @ 5V, +Wi-Fi chip)* | **1 MSPS:** ~2.2 W *(440 mA)*<br>**2.4 MSPS:** ~3.0 – 3.3 W *(600 – 660 mA)* | **Limited** *(requires custom ESP-IDF driver modification; adds `+0.2 – 0.5 W`)* | **Experimental** *(USB 2.0 capable, no `SoapyRemote` port)* | **Experimental** *(Requires custom TinyUSB hub driver + powered 4-port USB 2.0 hub)* | **\$20 – \$30** | **Hard** *(Bare-metal ESP-IDF C firmware)* | Solves the USB 1.1 bottleneck of older ESP32s, but lacks a full Linux TCP/IP stack and requires an external Wi-Fi co-processor (ESP32-C6). |
 ---
 
+### Power Consumption Comparison (Total Draw at 5V: Host + RTL-SDR)
+
+```mermaid
+xychart-beta
+    title "Total Power Draw by Gateway Platform & Sample Rate (Watts @ 5V)"
+    x-axis ["ESP32-S3 (0.9 MSPS)", "CarlinKit U2W (1 MSPS)", "CarlinKit U2W (2.4 MSPS)", "RPi Zero 2W (1 MSPS)", "OpenWrt Router (2 MSPS)", "RPi Zero 2W / 3B+ (2.4 MSPS)"]
+    y-axis "Power Consumption (Watts)" 0 --> 4.5
+    bar [2.2, 2.0, 2.65, 2.5, 3.95, 3.85]
+    line [2.2, 2.0, 2.65, 2.5, 3.95, 3.85]
+```
+
+
 ## 3. Phased Development Strategy
 
 To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, future developments are structured into three progressive milestones and a separate sibling repository for HackRF One:
