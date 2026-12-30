@@ -80,7 +80,7 @@ make -j$(nproc) && make install
 cd ..
 
 # 3. Cross-compile static librtlsdr / rtl_tcp
-git clone https://github.com1. /osmocom/rtl-sdr.git
+git clone https://github.com. /osmocom/rtl-sdr.git
 mkdir -p rtl-sdr/build && cd rtl-sdr/build
 cmake .. \
   -DCMAKE_C_COMPILER=arm-linux-gnueabihf-gcc \
@@ -160,6 +160,7 @@ Because `rtl_tcp` uses a standard TCP/IP socket protocol, this gateway is native
 * **Bias-T & External LNA / Active Antennas (e.g., L-Band):** The included `rtl_tcp` binary supports remote Bias-T toggling (`4.5V` DC on the SMA port) via your SDR client (`Bias-T` checkbox in SDR++ / SDR#) or via CLI flag `-T 1` at startup. Ideal for mast-mounted LNAs and active L-Band patch antennas (1.5–1.7 GHz) without running extra power cables.
 * **Power Supply & Current Draw:** Driving the dual-band Wi-Fi radio, an RTL-SDR V3, **and** an active LNA via Bias-T increases total current draw (~450–600 mA). Use a clean, regulated **5V / 2A** power supply (or a powered USB hub / USB Y-splitter cable) to prevent voltage drops, USB disconnects, or R820T2 PLL unlock errors.
 
+* **Recovery:** If you ever need to revert the dongle back to standard wireless CarPlay mode, SSH into the device and run:
 
 ```sh
 cp /etc/start_main_service.sh.bak /script/start_main_service.sh
