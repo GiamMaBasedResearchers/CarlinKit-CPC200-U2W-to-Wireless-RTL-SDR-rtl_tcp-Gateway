@@ -68,7 +68,7 @@ sudo apt update && sudo apt install -y \
   autoconf libtool pkg-config
 
 # 2. Cross-compile static libusb-1.0 (without udev)
-git clone https://github.com
+git clone https://github.com/libusb/libusb.git
 cd libusb
 ./autogen.sh \
   --host=arm-linux-gnueabihf \
@@ -80,7 +80,7 @@ make -j$(nproc) && make install
 cd ..
 
 # 3. Cross-compile static librtlsdr / rtl_tcp
-git clone https://github.com
+git clone https://github.com1. /osmocom/rtl-sdr.git
 mkdir -p rtl-sdr/build && cd rtl-sdr/build
 cmake .. \
   -DCMAKE_C_COMPILER=arm-linux-gnueabihf-gcc \
