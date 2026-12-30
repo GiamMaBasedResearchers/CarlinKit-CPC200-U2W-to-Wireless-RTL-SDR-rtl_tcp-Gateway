@@ -66,8 +66,8 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 
 ## 4. Complete Technical Roadmap (10 Planned Improvements)
 
-1. **Web Dashboard (Status & Restart):**
-   Leverage the built-in `boa` web server and CGI scripts (`/tmp/boa/cgi-bin`) to display CPU load, RAM usage, uptime, and `rtl_tcp` status, and restart the service with a single click at zero extra memory overhead.
+1. **Web Dashboard (Status, Thermal Telemetry & Restart):**
+   Leverage the built-in `boa` web server and CGI scripts (`/tmp/boa/cgi-bin`) to display CPU load, internal SoC temperature (`/sys/class/thermal/thermal_zone0/temp`), RAM usage, kernel uptime, and `rtl_tcp` status, and restart the service with a single click at zero extra memory overhead.
 
 2. **Multi-User Multiplexer (`rtl_mux`, max 3 users, 1 Master):**
    Compile a lightweight TCP multiplexer in C to handle up to **3 concurrent clients**: the first connected client acts as **Master** (full control over frequency and gain), while the other 2 remain in **read-only** (listener) mode.
@@ -97,8 +97,8 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 8. **Wi-Fi & Bluetooth Environmental Scanning (Wardriving / Recon):**
    Utilize the onboard Realtek Wi-Fi (`iw` / `iwlist`) and Bluetooth Classic/BLE (`hcitool scan` / `lescan`) combo chips to perform scans of surrounding Wi-Fi networks and Bluetooth devices/beacons directly from the web dashboard.
 
-9. **Boot Optimization, Watchdog & Hardware Stability:**
-   Evaluate stripping unused Bluetooth/CarPlay daemons, replacing the fixed `sleep 20` delay with an event-driven check on Wi-Fi and USB readiness, adding a watchdog to automatically restart services in case of a hang, and stress-testing thermal and 5V power stability under continuous load.
+9. **Boot Optimization, Watchdog, Calibration & Hardware Stability:**
+   Strip unused Bluetooth/CarPlay daemons, replace the fixed `sleep 20` delay with an event-driven Wi-Fi and USB readiness check, add an automatic restart watchdog, support per-dongle persistent **PPM frequency offset**, default **RF Gain**, and **Bias-T** profiles, and validate thermal and 5V power stability under continuous outdoor load.
 
 10. **Multi-SDR Expansion (up to 4 RTL-SDRs) & HackRF One Support:**
     * **Multi-RTL-SDR Array (2× at 2 MHz or up to 4× at 1 MHz each):** Connect up to 4 RTL-SDR dongles via an externally powered USB 2.0 hub (using unique EEPROM serial numbers `00000001`–`00000004`), running dedicated `rtl_tcp` instances or feeders on separate ports (`14423`–`14426`). Four dongles at **1.024 MSPS** generate roughly **8.19 MB/s (~65 Mbps)** combined, staying well within the limits of the USB 2.0 bus and 5 GHz SDIO Wi-Fi (using only ~12 MB of total RAM), enabling simultaneous monitoring of 4 distinct bands (e.g., AIS + ADS-B + 433 MHz Weather + free tuning).
