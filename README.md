@@ -24,12 +24,14 @@ While early CPC200-U2W revisions used an Atmel AT91SAM9260 (ARM9), newer hardwar
 
 ---
 
-## 2. Prerequisites
+## 2. Prerequisites & Supported SDR Hardware
 
 * A **CarlinKit CPC200-U2W** (tested on a unit originally running firmware `2022.01.24` with Green UI).
-* An **RTL-SDR dongle** (e.g., RTL2832U + R820T/R820T2).
+* An **RTL-SDR dongle** based on RTL2832U + R820T/R820T2:
+  * **RTL-SDR Blog V3:** Fully supported out of the box, including **HF Direct Sampling (500 kHz – 24 MHz)** and software-controlled **4.5V Bias-T** for powering external LNAs and active antennas (e.g., L-Band Inmarsat/Iridium/GPS patch antennas).
+  * **RTL-SDR Blog V4:** Requires recompiling `rtl_tcp` against the `rtlsdrblog/rtl-sdr-blog` fork to support the R828D tuner and built-in HF upconverter.
 * A small **USB flash drive** (≤ 32 GB, formatted as **FAT32** with MBR partition table).
-* A Linux environment (Ubuntu/Debian, WSL2, or Live USB) with `gcc-arm-linux-gnueabihf` to cross-compile the static `rtl_tcp` binary (optional if using the pre-compiled binary in this repository).
+* A Linux environment (Ubuntu/Debian, WSL2, or Live USB) with `gcc-arm-linux-gnueabihf` (only needed if building from source).
 
 ---
 
