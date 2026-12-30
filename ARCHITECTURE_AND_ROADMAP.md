@@ -40,12 +40,11 @@ The table below compares the repurposed **CarlinKit CPC200-U2W** against traditi
 ### Power Consumption Comparison (Total Draw at 5V: Host + RTL-SDR)
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "Total Power Draw by Gateway Platform & Sample Rate (Watts @ 5V)"
-    x-axis ["ESP32-S3 (0.9 MSPS)", "CarlinKit U2W (1 MSPS)", "CarlinKit U2W (2.4 MSPS)", "RPi Zero 2W (1 MSPS)", "OpenWrt Router (2 MSPS)", "RPi Zero 2W / 3B+ (2.4 MSPS)"]
+    x-axis ["ESP32-S3 (0.9 MSPS)", "CarlinKit U2W (1 MSPS)", "RPi Zero 2W (1 MSPS)", "CarlinKit U2W (2.4 MSPS)", "RPi Zero 2W / 3B+ (2.4 MSPS)", "OpenWrt Router (2 MSPS)"]
     y-axis "Power Consumption (Watts)" 0 --> 4.5
-    bar [2.2, 2.0, 2.65, 2.5, 3.95, 3.85]
-    line [2.2, 2.0, 2.65, 2.5, 3.95, 3.85]
+    bar [2.2, 2.0, 2.5, 2.65, 3.85, 3.95]
 ```
 
 
