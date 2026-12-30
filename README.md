@@ -80,7 +80,7 @@ make -j$(nproc) && make install
 cd ..
 
 # 3. Cross-compile static librtlsdr / rtl_tcp
-git clone https://github.com. /osmocom/rtl-sdr.git
+git clone https://github.com/osmocom/rtl-sdr.git
 mkdir -p rtl-sdr/build && cd rtl-sdr/build
 cmake .. \
   -DCMAKE_C_COMPILER=arm-linux-gnueabihf-gcc \
