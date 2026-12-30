@@ -180,6 +180,14 @@ Alternatively, place a different firmware version `.img` on a FAT32 USB flash dr
 <img width="1832" height="3379" alt="image" src="https://github.com/user-attachments/assets/101e1657-c7af-4fdb-8e51-7da4f8785ec7" />
 
 
+## 6. Architecture, Benchmarks & Development Roadmap
+
+For a deeper technical breakdown of the **i.MX6UL** hardware architecture, power consumption estimates by sample rate, side-by-side comparisons against Raspberry Pi, OpenWrt routers, and ESP32 MCUs, as well as the phased roadmap (`v1.1` Web Dashboard, `v2.0` Multi-User WebSDR & Autonomous Feeders, Multi-RTL-SDR arrays, and HackRF One support), see the dedicated documentation:
+
+* **[Hardware Architecture, Benchmarks & Development Roadmap](./ARCHITECTURE_AND_ROADMAP.md)**
+
+---
+
 ## Credits & References
 
 * Firmware reverse engineering, custom images, and SSH access methods by [ludwig-v/wireless-carplay-dongle-reverse-engineering](https://github.com/ludwig-v/wireless-carplay-dongle-reverse-engineering).
