@@ -79,7 +79,7 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
    Integrate a minimal spectrum analyzer and waterfall in HTML5 Canvas / WebGL (with low resolution or adjustable frame rate) into the web page to observe signals in real time without overloading either the dongle or the smartphone.
 
 5. **Advanced Web Interface with Built-In Decoders (HTML/JS/WASM):**
-   Serve a static web app (in `/tmp/boa/www`) featuring analog demodulators (WFM, NFM, AM, SSB) and digital decoders (ADS-B, AIS, APRS, POCSAG) running entirely client-side.
+   Serve a static web app (cached in `/tmp/boa/www`) featuring client-side analog demodulators (**WFM, NFM, AM, USB/LSB**) and lightweight browser-based digital decoders (**ADS-B, AIS, APRS, POCSAG, NAVTEX, WEFAX, SSTV, RTTY/PSK31, AX.25 Packet**, and **GRAVES 143.050 MHz** meteor scatter peak detection for **RMOB**) running entirely on the client's CPU without taxing the i.MX6UL.
 
 6. **Browser-Based Network & Security Management (AP & Router Client Mode):**
    Create a CGI panel to modify the IP address, Wi-Fi SSID and password (`/etc/hostapd.conf`), and root SSH password (`passwd`), as well as enable **Wi-Fi Client mode (`wpa_supplicant`)** to connect the gateway directly to a home modem/router with Internet access.
@@ -87,9 +87,12 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 7. **Autonomous Feeders & Web-Importable Plugin Architecture:**
    Integrate ultra-lightweight C decoders (loaded on-demand into `/tmp` RAM using the 54 MB of free space so flash memory is untouched) paired with **browser-importable `.plugin` configuration files (JSON/INI)** to stream standard data in real time to major providers without recompiling:
    * **AIS (162 MHz):** `AIS-catcher` / `rtl_ais` to **MarineTraffic**, **VesselFinder**, **AISHub** (NMEA UDP/TCP).
-   * **ADS-B (1090 MHz):** `readsb` / `dump1090` to **ADSBExchange**, **Flightradar24**, **FlightAware** (Beast/AVR).
+   * **ADS-B (1090 MHz):** `readsb` / `dump1090` to **ADSBExchange**, **adsb.lol**, **Flightradar24**, **FlightAware** (Beast/AVR).
    * **Weather Radiosondes (400–406 MHz):** Lightweight RS41/DFM decoders to **SondeHub**.
-   * **ISM Telemetry / Weather (433/868 MHz):** `rtl_433` to **MQTT brokers / HTTP Webhooks**.
+   * **ISM Telemetry / Weather (433/868 MHz):** `rtl_433` to **CWOP / MADIS**, **APRS-IS**, and **MQTT brokers / HTTP Webhooks**.
+   * **Aviation Datalink (HATC — VHF / HF / L-Band):** `acarsdec` (VHF ACARS), `dumpvdl2` (VDL Mode 2), `dumphfdl` (HF ACARS/HFDL on RTL-SDR V3), and `jaero` (L-Band Inmarsat SATCOM with Bias-T LNA) to **Airframes.io** and **AvioADSB** (JSON over UDP/TCP).
+   * **Utility Smart Metering (868 MHz W-MBus & Onboard BLE):** `rtl_wmbus` / `wmbusmeters` (water, gas, and electricity meters) paired with onboard **Bluetooth Low Energy (BLE)** sensor scanning to **MQTT / Home Assistant**.
+   * **Amateur Radio Propagation & Meteor Scatter (RX-Only):** `rtlsdr-wsprd` / `direwolf` feeding **WSPRnet**, **PSKReporter**, and **APRS-IS**, plus browser client-side decoders for **NAVTEX**, **WEFAX**, **SSTV**, **RTTY/PSK**, and **GRAVES (143.050 MHz)** meteor scatter (**RMOB**).
 
 8. **Wi-Fi & Bluetooth Environmental Scanning (Wardriving / Recon):**
    Utilize the onboard Realtek Wi-Fi (`iw` / `iwlist`) and Bluetooth Classic/BLE (`hcitool scan` / `lescan`) combo chips to perform scans of surrounding Wi-Fi networks and Bluetooth devices/beacons directly from the web dashboard.
