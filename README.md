@@ -127,7 +127,11 @@ cat << 'EOF' >> /script/start_main_service.sh
 EOF
 ```
 
-<img width="967" height="236" alt="image" src="https://github.com/user-attachments/assets/462ba19b-6d9f-409d-a746-795bbec36ee2" />
+
+
+<img width="2104" height="1163" alt="image" src="https://github.com/user-attachments/assets/483a6f8c-1a17-4a07-a785-7be3c8b2c3f7" />
+
+
 
 > **Important Technical Caveat:** Do **not** comment out `runMainProcess ARMadb-driver` in `/script/start_main_service.sh`. On this firmware, `ARMadb-driver` initializes the Wi-Fi Access Point (`hostapd`). Waiting 20 seconds (`sleep 20`) allows the Wi-Fi AP to come up cleanly before terminating `ARMadb-driver` to free ~43 MB of RAM and release the USB host interface for `rtl_tcp`.
 
