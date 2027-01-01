@@ -54,7 +54,7 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 
 * **Release `v1.0` — Minimal Headless Bridge *(Current Stable Release)*:**
   * Single static `armv7l` `rtl_tcp` binary (`~635 KB`) + autostart hook in `/script/start_main_service.sh`. Zero extra dependencies, compatible with desktop, Android, and iOS/iPadOS SDR clients.
-* **Phase 1 / Release v1.1 — Smart Gateway & System Management — [DONE]
+- **Phase 1 / Release v1.1 — Smart Gateway & System Management — `[DONE]`:**
   * Implements **Roadmap Items 1, 6, 8, and 9** using only HTML5, JavaScript, and POSIX `/bin/sh` CGI scripts running on the onboard **`boa`** web server.
   * Delivers a browser-based control panel (CPU/RAM telemetry, one-click `rtl_tcp` restart, IP/Wi-Fi AP & Router Client configuration, SSH password management, Wi-Fi/Bluetooth environmental scanning, event-driven fast boot, and process watchdog) without touching C toolchains.
 * **Phase 2 / Release `v2.0` — Multi-User WebSDR, Autonomous Feeders & Multi-RTL-SDR:**
@@ -104,7 +104,7 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
     * **Multi-RTL-SDR Array (2× at 2 MHz or up to 4× at 1 MHz each):** Connect up to 4 RTL-SDR dongles via an externally powered USB 2.0 hub (using unique EEPROM serial numbers `00000001`–`00000004`), running dedicated `rtl_tcp` instances or feeders on separate ports (`14423`–`14426`). Four dongles at **1.024 MSPS** generate roughly **8.19 MB/s (~65 Mbps)** combined, staying well within the limits of the USB 2.0 bus and 5 GHz SDIO Wi-Fi (using only ~12 MB of total RAM), enabling simultaneous monitoring of 4 distinct bands (e.g., AIS + ADS-B + 433 MHz Weather + free tuning).
     * **HackRF One Support (2–4 MHz real bandwidth out of 20 MHz theoretical):** Cross-compile `libhackrf`, `SoapySDR`, `SoapyHackRF`, and `SoapyRemote` for `armv7l` (loaded into `/tmp` RAM) with a dedicated external power supply (500 mA), setting the sample rate between **2 MSPS and 4 MSPS** to avoid saturating the single-core Cortex-A7 CPU and the SDIO Wi-Fi bus (which has a real-world ceiling of ~7–12 MB/s compared to the 40 MB/s required at 20 MSPS).
 
-11. - **Release v1.1 Implementation Status (`board/`):**
+###Release v1.1 Implementation Status (`board/`):**
   - **Item 1 (Telemetry & Watchdog Control):** `[DONE]` — Implemented in `index.html`, `sdr.js`, and `gateway.cgi`.
   - **Item 4 (Browser RF Spectrum):** `[DONE]` — Live spectrum tab integrated via `stream.cgi`.
   - **Item 6 (AP & Router Client Mode):** `[DONE]` — Dual AP + `wpa_supplicant` router uplink supported in the **Network** tab (note: when 5 GHz is occupied by the router uplink, active Wi-Fi scanning automatically restricts to 2.4 GHz to preserve link stability).
