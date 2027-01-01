@@ -98,8 +98,8 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
    * **Utility Smart Metering (868 MHz W-MBus & Onboard BLE):** `rtl_wmbus` / `wmbusmeters` (water, gas, and electricity meters) paired with onboard **Bluetooth Low Energy (BLE)** sensor scanning to **MQTT / Home Assistant**.
    * **Amateur Radio Propagation & Meteor Scatter (RX-Only):** `rtlsdr-wsprd` / `direwolf` feeding **WSPRnet**, **PSKReporter**, and **APRS-IS**, plus browser client-side decoders for **NAVTEX**, **WEFAX**, **SSTV**, **RTTY/PSK**, and **GRAVES (143.050 MHz)** meteor scatter (**RMOB**).
 
-8. **Wi-Fi & Bluetooth Environmental Scanning (Wardriving / Recon):**
-   Utilize the onboard Realtek Wi-Fi (`iw` / `iwlist`) and Bluetooth Classic/BLE (`hcitool scan` / `lescan`) combo chips to perform scans of surrounding Wi-Fi networks and Bluetooth devices/beacons directly from the web dashboard.
+8. **Wi-Fi & Bluetooth Environmental Scanning (Wardriving / Recon):** Utilize the onboard Realtek Wi-Fi (`iw` / `iwlist`) and Bluetooth Classic/BLE (`hcitool scan` / `lescan`) combo chips to perform scans of surrounding Wi-Fi networks and Bluetooth devices/beacons directly from the web dashboard.
+   * **Planned v2.0 Full-Band Scan Mode:** Add an optional user-confirmed **Full 2.4 + 5 GHz Sweep** that displays a warning banner in the web UI, temporarily disconnects the active 5 GHz router uplink for ~5–8 seconds to unlock all 5 GHz channels on the shared Realtek radio, caches the scan results in `/tmp`, and automatically reconnects to the router.
 
 9. **Boot Optimization, Watchdog, Calibration & Hardware Stability:**
    Strip unused Bluetooth/CarPlay daemons, replace the fixed `sleep 20` delay with an event-driven Wi-Fi and USB readiness check, add an automatic restart watchdog, support per-dongle persistent **PPM frequency offset**, default **RF Gain**, and **Bias-T** profiles, and validate thermal and 5V power stability under continuous outdoor load.
