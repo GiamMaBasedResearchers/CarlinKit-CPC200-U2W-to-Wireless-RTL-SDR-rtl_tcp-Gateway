@@ -1,0 +1,155 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SDR Smart Gateway v1.1</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--acc:#38bdf8;--ok:#22c55e;--err:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--text);padding:16px;max-width:900px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid #334155;padding-bottom:12px}
+h1{font-size:1.2rem;color:var(--acc)}.badge{padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:700;background:#334155}
+.badge.ok{background:rgba(34,197,94,.2);color:var(--ok)}.badge.err{background:rgba(239,68,68,.2);color:var(--err)}
+nav{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto}
+nav button{background:var(--card);color:var(--muted);border:1px solid #334155;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;white-space:nowrap}
+nav button.active{background:var(--acc);color:#0f172a;border-color:var(--acc)}
+.tab{display:none}.tab.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);padding:14px;border-radius:10px;border:1px solid #334155;margin-bottom:12px}
+.stat-lbl{font-size:.75rem;color:var(--muted);text-transform:uppercase}.stat-val{font-size:1.4rem;font-weight:700;margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+input,select{background:#0f172a;color:var(--text);border:1px solid #475569;padding:8px 10px;border-radius:6px;font-size:.9rem;width:100%;margin-top:4px}
+label{display:block;font-size:.85rem;color:var(--muted);margin-top:10px}
+.btn{background:var(--acc);color:#0f172a;border:none;padding:9px 16px;border-radius:6px;font-weight:700;cursor:pointer;margin-top:12px}
+.btn.warn{background:var(--warn)}.btn.err{background:var(--err);color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.85rem}th,td{text-align:left;padding:8px;border-bottom:1px solid #334155}th{color:var(--muted)}
+tr.clickable{cursor:pointer}tr.clickable:hover{background:#0f172a}
+#toast{position:fixed;bottom:16px;right:16px;background:#334155;color:#fff;padding:10px 16px;border-radius:8px;display:none;font-size:.9rem;z-index:99}
+</style>
+</head>
+<body>
+<header>
+  <h1>SDR Smart Gateway <small style="color:var(--muted);font-size:.75rem">v1.1</small></h1>
+  <div><span id="hdr-usb" class="badge">USB: --</span> <span id="hdr-sdr" class="badge">RTL_TCP: --</span></div>
+</header>
+<nav>
+  <button class="active" onclick="showTab('t-tel',this)">Telemetry &amp; SDR</button>
+  <button onclick="showTab('t-sdr',this)">SDR Spectrum</button>
+  <button onclick="showTab('t-net',this)">Network (AP &amp; Client)</button>
+  <button onclick="showTab('t-scan',this)">RF &amp; BT Scanner</button>
+  <button onclick="showTab('t-sys',this)">System &amp; SSH</button>
+</nav>
+<div id="t-tel" class="tab active">
+  <div class="grid">
+    <div class="card"><div class="stat-lbl">CPU Load</div><div class="stat-val" id="v-cpu">--%</div></div>
+    <div class="card"><div class="stat-lbl">Memory RAM</div><div class="stat-val" id="v-ram">--%</div><small id="v-ram-sub" style="color:var(--muted)"></small></div>
+    <div class="card"><div class="stat-lbl">SoC Temp</div><div class="stat-val" id="v-temp">-- &deg;C</div></div>
+    <div class="card"><div class="stat-lbl">CPU Freq / Uptime</div><div class="stat-val" id="v-freq">-- MHz</div><small id="v-up" style="color:var(--muted)"></small></div>
+  </div>
+  <div class="card">
+    <h3>RTL-SDR Stream Control</h3>
+    <p style="font-size:.85rem;color:var(--muted);margin-top:4px">AP IP: <strong id="v-ip">192.168.50.2</strong> | Client IP: <strong id="v-sip">None</strong> | Port: <strong id="v-port">14423</strong> | Watchdog: <strong id="v-wd">--</strong></p>
+    <div class="row">
+      <div style="flex:1;min-width:160px"><label>Sample Rate (SPS)</label>
+        <select id="s-rate">
+          <option value="250000">250 kSPS (Low Power)</option>
+          <option value="1024000" selected>1.024 MSPS (Standard)</option>
+          <option value="2048000">2.048 MSPS (Wideband)</option>
+          <option value="2400000">2.400 MSPS (Max)</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:120px"><label>TCP Port</label><input type="number" id="s-port" value="14423"></div>
+    </div>
+    <button class="btn" onclick="restartSdr()">Restart rtl_tcp</button>
+  </div>
+</div>
+<div id="t-net" class="tab">
+  <div class="card">
+    <h3>Access Point Configuration (wlan0)</h3>
+    <label>Wi-Fi SSID</label><input type="text" id="n-ssid">
+    <label>WPA2 Password (min. 8 chars)</label><input type="text" id="n-pass">
+    <div class="row">
+      <div style="flex:1"><label>Wi-Fi Channel (1-13 = 2.4GHz, 36-165 = 5GHz)</label><input type="number" id="n-chan" value="36"></div>
+      <div style="flex:1"><label>Gateway IP Address</label><input type="text" id="n-ip" value="192.168.50.2"></div>
+    </div>
+    <button class="btn warn" onclick="saveAp()">Save &amp; Restart AP</button>
+  </div>
+  <div class="card">
+    <h3>Router Client Configuration (sta0)</h3>
+    <p style="font-size:.85rem;color:var(--muted);margin-top:4px">Current Client IP: <strong id="n-sta-ip">Not connected</strong> (Tip: click any network in RF Scanner to auto-fill SSID)</p>
+    <label>Target Router SSID</label><input type="text" id="c-ssid" placeholder="Home or Hotspot SSID">
+    <label>Router Password</label><input type="password" id="c-pass" placeholder="Wi-Fi Password">
+    <button class="btn" onclick="saveSta()">Connect Client (sta0)</button>
+  </div>
+</div>
+<div id="t-scan" class="tab">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>Wi-Fi Environment Scan (sta0)</h3><button class="btn" style="margin:0" onclick="scanWifi()">Scan Wi-Fi</button></div>
+    <table><thead><tr><th>SSID</th><th>Band</th><th>Ch</th><th>RSSI</th><th>Security</th><th>BSSID</th></tr></thead><tbody id="tb-wifi"><tr><td colspan="6" style="color:var(--muted)">Click "Scan Wi-Fi" to survey nearby networks.</td></tr></tbody></table>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>Bluetooth Environment Scan (hci0)</h3><button class="btn" style="margin:0" onclick="scanBt()">Scan Bluetooth</button></div>
+    <table><thead><tr><th>Device Name</th><th>MAC Address</th></tr></thead><tbody id="tb-bt"><tr><td colspan="2" style="color:var(--muted)">Click "Scan Bluetooth" to discover nearby devices.</td></tr></tbody></table>
+  </div>
+</div>
+<div id="t-sys" class="tab">
+  <div class="card">
+    <h3>SSH Root Security</h3>
+    <p style="font-size:.85rem;color:var(--muted);margin-top:4px">Setting a custom password automatically disables blank-password SSH login (<code>dropbear -B</code>).</p>
+    <label>New SSH Password (min. 6 chars)</label><input type="password" id="ssh-p1">
+    <label>Confirm Password</label><input type="password" id="ssh-p2">
+    <button class="btn" onclick="saveSsh()">Update SSH Password</button>
+  </div>
+  <div class="card">
+    <h3>System Maintenance</h3>
+    <button class="btn err" onclick="rebootSys()">Reboot Gateway</button>
+    <a href="/autokit.html.gz" style="margin-left:12px;color:var(--muted);font-size:.85rem">Legacy AutoKit UI</a>
+  </div>
+</div>
+<div id="t-sdr" class="tab">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h3>Live RF Spectrum &amp; Waterfall Analyzer</h3>
+      <span id="sdr-stat" style="font-size:.8rem;color:var(--acc)">Ready</span>
+    </div>
+    <div class="row">
+      <div style="flex:1;min-width:130px"><label>Center Freq (MHz)</label><input type="number" step="0.01" id="sdr-freq" value="101.000"></div>
+      <div style="flex:1;min-width:120px"><label>RF Gain</label><select id="sdr-gain"><option value="0" selected>Auto AGC</option><option value="197">19.7 dB</option><option value="297">29.7 dB</option><option value="372">37.2 dB</option><option value="496">49.6 dB (Max)</option></select></div>
+      <div style="flex:1;min-width:130px"><label>RF Span (Bandwidth)</label><select id="sdr-rate"><option value="250000">250 kHz</option><option value="1024000" selected>1.024 MHz</option><option value="2048000">2.048 MHz</option></select></div>
+      <div style="flex:0 0 auto;padding-top:22px"><label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer"><input type="checkbox" id="sdr-peak" checked style="width:auto;margin:0"> Peak Hold</label></div>
+    </div>
+    <div class="row">
+      <button id="btn-sdr-start" class="btn" onclick="startSpectrum()">Start Analyzer</button>
+      <button id="btn-sdr-stop" class="btn err" onclick="stopSpectrum()" disabled>Stop</button>
+      <button class="btn" style="background:#334155;color:#fff" onclick="setPreset(98.5)">FM 98.5</button>
+      <button class="btn" style="background:#334155;color:#fff" onclick="setPreset(121.5)">Air 121.5</button>
+      <button class="btn" style="background:#334155;color:#fff" onclick="setPreset(433.92)">ISM 433.92</button>
+      <button class="btn" style="background:#334155;color:#fff" onclick="setPreset(446.006)">PMR 446</button>
+    </div>
+    <div style="margin-top:12px;background:#090d16;border:1px solid #334155;border-radius:8px;overflow:hidden">
+      <canvas id="cvs-spec" width="840" height="200" style="width:100%;display:block;cursor:crosshair" onclick="clickTune(event)" title="Click anywhere on spectrum to tune"></canvas>
+      <canvas id="cvs-wf" width="840" height="160" style="width:100%;display:block;border-top:1px solid #1e293b"></canvas>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+const API='/cgi-bin/gateway.cgi';
+function toast(m,e){const t=document.getElementById('toast');t.textContent=m;t.style.background=e?'#991b1b':'#1e293b';t.style.border='1px solid '+(e?'#ef4444':'#38bdf8');t.style.display='block';setTimeout(function(){t.style.display='none'},4000)}
+function showTab(id,b){document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('active')});document.querySelectorAll('nav button').forEach(function(el){el.classList.remove('active')});document.getElementById(id).classList.add('active');b.classList.add('active');if(id==='t-net')loadNet()}
+async function pollTelemetry(){if(typeof sdrRunning!=="undefined"&&sdrRunning)return;try{const r=await fetch(API+'?action=telemetry');const d=await r.json();if(!d.ok)return;document.getElementById('v-cpu').textContent=d.cpu+'%';document.getElementById('v-ram').textContent=d.mem_pct+'%';document.getElementById('v-ram-sub').textContent=Math.round(d.mem_used_kb/1024)+' / '+Math.round(d.mem_tot_kb/1024)+' MB';document.getElementById('v-temp').innerHTML=d.temp+' &deg;C';document.getElementById('v-freq').textContent=d.freq+' MHz';document.getElementById('v-up').textContent='Uptime: '+Math.floor(d.uptime/60)+'m '+(d.uptime%60)+'s';document.getElementById('v-ip').textContent=d.wlan_ip||'192.168.50.2';document.getElementById('v-sip').textContent=d.sta_ip||'None';document.getElementById('v-port').textContent=d.sdr_port;document.getElementById('v-wd').textContent=d.wd_run?'ACTIVE':'INACTIVE';const u=document.getElementById('hdr-usb');u.textContent=d.usb?'USB: 0bda:2838 OK':'USB: MISSING';u.className='badge '+(d.usb?'ok':'err');const s=document.getElementById('hdr-sdr');s.textContent=d.sdr_run?'RTL_TCP: PID '+d.sdr_pid:'RTL_TCP: STOPPED';s.className='badge '+(d.sdr_run?'ok':'err')}catch(e){}}
+async function restartSdr(){const r=document.getElementById('s-rate').value,p=document.getElementById('s-port').value;toast('Restarting rtl_tcp...');const d=await(await fetch(API+'?action=restart_sdr&rate='+r+'&port='+p)).json();toast(d.ok?'rtl_tcp running (PID '+d.pid+')':d.err,!d.ok);pollTelemetry()}
+async function loadNet(){const d=await(await fetch(API+'?action=net_get')).json();if(d.ok){document.getElementById('n-ssid').value=d.ssid;document.getElementById('n-pass').value=d.pass;document.getElementById('n-chan').value=d.chan;document.getElementById('n-ip').value=d.ip;document.getElementById('n-sta-ip').textContent=d.sta_ip||'Not connected'}}
+async function saveAp(){const s=encodeURIComponent(document.getElementById('n-ssid').value),p=encodeURIComponent(document.getElementById('n-pass').value),c=encodeURIComponent(document.getElementById('n-chan').value),i=encodeURIComponent(document.getElementById('n-ip').value);const d=await(await fetch(API+'?action=net_ap&ssid='+s+'&pass='+p+'&chan='+c+'&ip='+i)).json();toast(d.ok?d.msg:d.err,!d.ok)}
+async function saveSta(){const s=encodeURIComponent(document.getElementById('c-ssid').value),p=encodeURIComponent(document.getElementById('c-pass').value);toast('Connecting sta0...');const d=await(await fetch(API+'?action=net_sta&ssid='+s+'&pass='+p)).json();toast(d.ok?d.msg:d.err,!d.ok);loadNet()}
+function pickSsid(s){document.getElementById('c-ssid').value=s;document.querySelectorAll('nav button')[1].click();toast('Selected SSID: '+s)}
+async function scanWifi(){const tb=document.getElementById('tb-wifi');tb.innerHTML='<tr><td colspan="6">Scanning Wi-Fi...</td></tr>';const d=await(await fetch(API+'?action=scan_wifi')).json();if(!d.ok){tb.innerHTML='<tr><td colspan="6">'+d.err+'</td></tr>';return}tb.innerHTML=d.nets.length?d.nets.map(function(n){var b=n.band||(Number(n.ch)<=14?'2.4 GHz':'5 GHz');return '<tr class="clickable" onclick="pickSsid(\x27'+n.ssid.replace(/x27/g,"\\x27")+'\x27)"><td><strong>'+n.ssid+'</strong></td><td><span class="badge">'+b+'</span></td><td>'+n.ch+'</td><td>'+n.rssi+' dBm</td><td>'+n.sec+'</td><td>'+n.bssid+'</td></tr>'}).join(''):'<tr><td colspan="6">No networks found.</td></tr>'}
+async function scanBt(){const tb=document.getElementById('tb-bt');tb.innerHTML='<tr><td colspan="2">Scanning Bluetooth (~5s)...</td></tr>';const d=await(await fetch(API+'?action=scan_bt')).json();tb.innerHTML=(d.ok&&d.devs.length)?d.devs.map(function(x){return '<tr><td><strong>'+x.name+'</strong></td><td>'+x.mac+'</td></tr>'}).join(''):'<tr><td colspan="2">No Bluetooth devices found.</td></tr>'}
+async function saveSsh(){const p1=document.getElementById('ssh-p1').value,p2=document.getElementById('ssh-p2').value;if(p1!==p2){toast('Passwords do not match',true);return}const d=await(await fetch(API+'?action=ssh_pass&pass='+encodeURIComponent(p1))).json();toast(d.ok?d.msg:d.err,!d.ok)}
+async function rebootSys(){if(!confirm('Reboot SDR Gateway now?'))return;const d=await(await fetch(API+'?action=reboot')).json();toast(d.msg)}
+pollTelemetry();setInterval(pollTelemetry,2500);
+</script>
+<script src="/sdr.js"></script>
+<script src="/sdr.js"></script></body>
+</html>
