@@ -213,7 +213,7 @@ Because `rtl_tcp` uses a standard TCP/IP socket protocol, this gateway is native
 
 ## 4B. Using the Embedded Web Dashboard (v1.1)
 
-Once the `board/` payload is deployed, open `http://192.168.50` (or your router-assigned Client IP, e.g., `http://192.168.1`) in any desktop or mobile browser to manage the gateway across five tabs:
+Once the `board/` payload is deployed, open `http://192.168.50.2` (or your router-assigned Client IP, e.g., `http://192.168.1.4`) in any desktop or mobile browser to manage the gateway across five tabs:
 
 * **Telemetry & SDR:** Monitor CPU load, RAM usage, SoC temperature, CPU clock, uptime, and USB tuner status (`USB: DETECTED` vs. `USB: MISSING`), or restart `rtl_tcp` with a custom sample rate and TCP port.
 * **SDR Spectrum:** Inspect real-time RF spectrum activity directly in the browser via `stream.cgi`.
