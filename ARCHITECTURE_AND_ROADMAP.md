@@ -54,13 +54,17 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 
 * **Release `v1.0` — Minimal Headless Bridge *(Current Stable Release)*:**
   * Single static `armv7l` `rtl_tcp` binary (`~635 KB`) + autostart hook in `/script/start_main_service.sh`. Zero extra dependencies, compatible with desktop, Android, and iOS/iPadOS SDR clients.
-  **Phase 1 / Release v1.1 — Smart Gateway & System Management — `[DONE]`:**
+
+* **Phase 1 / Release v1.1 — Smart Gateway & System Management — `[DONE]`:**
   * Implements **Roadmap Items 1, 6, 8, and 9** using only HTML5, JavaScript, and POSIX `/bin/sh` CGI scripts running on the onboard **`boa`** web server.
   * Delivers a browser-based control panel (CPU/RAM telemetry, one-click `rtl_tcp` restart, IP/Wi-Fi AP & Router Client configuration, SSH password management, Wi-Fi/Bluetooth environmental scanning, event-driven fast boot, and process watchdog) without touching C toolchains.
+
 * **Phase 2 / Release v2.0 — Multi-User WebSDR, Remote VPN, Companion APK & Multi-RTL-SDR:**
   * Implements **Roadmap Items 2, 3, 4, 5, 7, 10a, 11, and 12** by cross-compiling compact static C/Go daemons (`rtl_mux` multiplexer, TCP-to-WebSocket bridge, on-demand `/tmp` RAM decoders, and WireGuard/Tailscale/ZeroTier remote VPN mesh) paired with a dedicated Android Companion APK / PWA, client-side JavaScript/WebAssembly DSP, `.plugin` feeder profiles, and multi-dongle USB hub support.
+
 * **Phase 3 / Sibling Repository — `CarlinKit-CPC200-U2W-to-Wireless-HackRF-SoapyRemote-Gateway`:**
   * Dedicated repository for **Roadmap Item 10b** (`libhackrf` + `SoapySDR` + `SoapyHackRF` + `SoapyRemote` running in `/tmp` RAM), isolating the SoapySDR toolchain, external 500 mA power wiring, and 2–4 MSPS bandwidth tuning from the RTL-SDR codebase.
+
 
 ---
 
