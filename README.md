@@ -147,6 +147,10 @@ EOF
 
 ### Step 3B: Deploy v1.1 Web Dashboard, CGI Gateway & Watchdog (`board/`)
 
+
+<img width="1137" height="621" alt="image" src="https://github.com/user-attachments/assets/b0f88c8a-9fef-4d31-b895-d55681d97f23" />
+
+
 If you want the full **v1.1** feature set—including browser-based control, live status telemetry, HTTP/CGI streaming, and automatic daemon recovery—deploy the `board/` directory structure onto the dongle's filesystem alongside `/usr/sbin/rtl_tcp`:
 
 1. **Repository `board/` Layout:**
@@ -154,6 +158,10 @@ If you want the full **v1.1** feature set—including browser-based control, liv
    * `board/script/start_main_service.sh`: Boot orchestrator that initializes the Wi-Fi AP, releases `ARMadb-driver` RAM, and starts the SDR services.
    * `board/script/sdr_watchdog.sh`: Background supervisor that monitors `rtl_tcp` and restarts it automatically if a USB disconnect or hang occurs.
    * `board/www/index.html` & `sdr.js`: Client-side Web Dashboard served directly by the dongle's embedded HTTP server.
+
+
+<img width="1141" height="867" alt="image" src="https://github.com/user-attachments/assets/513c5a6f-2a47-480c-9b40-35684c30b58d" />
+
 
 2. **Copy `board/` files to the CarlinKit via SCP** (run from your local repository root):
    ```bash
@@ -163,12 +171,24 @@ If you want the full **v1.1** feature set—including browser-based control, liv
    ```
    *(Note: Depending on your firmware's webroot path—typically `/www` or `/tmp/www`—verify the active HTTP document root with `ps | grep httpd` before copying).*
 
+
+<img width="1180" height="907" alt="image" src="https://github.com/user-attachments/assets/d9d77616-995f-42a9-a464-662ac14f2c5d" />
+
+
 3. **Set executable permissions on scripts and CGI binaries:**
    ```bash
    ssh root@192.168.50.2 "chmod +x /usr/sbin/rtl_tcp /script/start_main_service.sh /script/sdr_watchdog.sh /www/cgi-bin/*.cgi"
    ```
 
+
+<img width="1157" height="575" alt="image" src="https://github.com/user-attachments/assets/20d0d9c7-54f0-4e08-8523-51cc692cc622" />
+
+
 4. **Reboot or power-cycle** the dongle to initialize the watchdog and web interface.
+
+
+<img width="1132" height="647" alt="image" src="https://github.com/user-attachments/assets/81d4b7a1-bed5-447f-9e9d-96d2ea6b257f" />
+
 
 ---
 
