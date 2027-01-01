@@ -84,7 +84,12 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 6. **Browser-Based Network & Security Management (AP & Router Client Mode):**
    Create a CGI panel to modify the IP address, Wi-Fi SSID and password (`/etc/hostapd.conf`), and root SSH password (`passwd`), as well as enable **Wi-Fi Client mode (`wpa_supplicant`)** to connect the gateway directly to a home modem/router with Internet access.
 
-- **v1.1 Web Dashboard, CGI Control & Watchdog — `[DONE]`:** Implemented in `board/` (`www/`, `cgi-bin/`, `script/`).
+- **Release v1.1 Implementation Status (`board/`):**
+  - **Item 1 (Telemetry & Watchdog Control):** `[DONE]` — Implemented in `index.html`, `sdr.js`, and `gateway.cgi`.
+  - **Item 4 (Browser RF Spectrum):** `[DONE]` — Live spectrum tab integrated via `stream.cgi`.
+  - **Item 6 (AP & Router Client Mode):** `[DONE]` — Dual AP + `wpa_supplicant` router uplink supported in the **Network** tab (note: when 5 GHz is occupied by the router uplink, active Wi-Fi scanning automatically restricts to 2.4 GHz to preserve link stability).
+  - **Item 8 (Wi-Fi & Bluetooth Scanner):** `[DONE]` — Integrated in the **RF & BT Scanner** tab.
+  - **Item 9 (Watchdog & Service Supervision):** `[DONE]` — Implemented via `script/sdr_watchdog.sh` and `script/start_main_service.sh` (chassis LED remains solid red after `ARMadb-driver` termination).
 
 8. **Autonomous Feeders & Web-Importable Plugin Architecture:**
    Integrate ultra-lightweight C decoders (loaded on-demand into `/tmp` RAM using the 54 MB of free space so flash memory is untouched) paired with **browser-importable `.plugin` configuration files (JSON/INI)** to stream standard data in real time to major providers without recompiling:
