@@ -111,8 +111,13 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 11. **Secure Remote Access & Mesh VPN Tunneling (WireGuard / Tailscale / ZeroTier in `/tmp` RAM):**
     * Deploy statically compiled ARMv7 VPN clients loaded on-demand into `/tmp` RAM (**Tailscale**, **ZeroTier**, or userspace **WireGuard** / reverse SSH tunnel) to access the Web Dashboard and `rtl_tcp` securely over the Internet from anywhere—bypassing carrier-grade NAT (CGNAT) without router port-forwarding.
     * Include **Remote Bandwidth Profiles** (e.g., `256 kSPS` / `1.024 MSPS` presets) in the Web UI to ensure smooth I/Q and audio streaming over 4G/5G cellular links.
+
 12. **Dedicated Android Companion App (APK) & Installable PWA:**
     * Provide a lightweight **Android APK** (alongside an offline-capable Progressive Web App manifest) featuring automatic mDNS/LAN gateway discovery, one-tap launch into native Android SDR clients (**SDR++**, **SDR Touch**), push alerts for hardware watchdog events (`USB: MISSING` or SoC thermal thresholds), saved frequency/PPM/Bias-T presets, and seamless switching between local Wi-Fi (`192.168.50.2` / LAN) and remote VPN endpoints.
+
+13. **Wideband RF Sweep & Fast Channel Scanner (`rtl_power` in `/tmp` RAM):**
+    * Integrate an on-demand wideband spectrum sweeper (using statically compiled `rtl_power` / `rtl_power_fftw` in `/tmp` RAM) capable of scanning from **24 MHz to 1766 MHz** (or custom sub-bands such as Airband, Marine VHF, UHF, and ISM) and rendering a panoramic heatmap/peak table directly in the browser.
+    * Include a **Fast Frequency / Memory Scanner** with configurable step size, dwell time, and dBFS squelch threshold—automatically pausing `rtl_tcp` during the sweep and retuning to any detected active peak with a single click.
 
 
 ### Release v1.1 Implementation Status (`board/`)
