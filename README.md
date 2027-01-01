@@ -213,18 +213,20 @@ Because `rtl_tcp` uses a standard TCP/IP socket protocol, this gateway is native
 
 ## 4B. Using the Embedded Web Dashboard (v1.1)
 
-Once the `board/` payload is installed, you can manage and monitor the gateway directly from any mobile or desktop browser with zero client software required:
+Once the `board/` payload is deployed, open `http://192.168.50` (or your router-assigned Client IP, e.g., `http://192.168.1`) in any desktop or mobile browser to manage the gateway across five tabs:
 
-1. Connect to the CarlinKit Wi-Fi Access Point (`192.168.50.2`).
-2. Open a web browser and navigate to:
-   ```text
-   http://192.168.50
-   ```
-3. From the web interface (`index.html` + `sdr.js`), you can:
-   * Check real-time hardware, USB tuner, and `rtl_tcp` service status via `gateway.cgi`.
-   * Start, stop, or reconfigure sampling parameters without opening an SSH terminal.
-   * Access browser-based streaming endpoints provided by `stream.cgi` while keeping port `14423` available for native TCP clients.
+* **Telemetry & SDR:** Monitor CPU load, RAM usage, SoC temperature, CPU clock, uptime, and USB tuner status (`USB: DETECTED` vs. `USB: MISSING`), or restart `rtl_tcp` with a custom sample rate and TCP port.
+* **SDR Spectrum:** Inspect real-time RF spectrum activity directly in the browser via `stream.cgi`.
+* **Network (AP & Client):** Configure the standalone Access Point alongside Wi-Fi Client mode to connect the dongle to your home router for simultaneous LAN and Internet access.
+* **RF & BT Scanner:** Run on-demand Wi-Fi access point and Bluetooth device/beacon scans using the onboard Realtek combo radio.
+* **System & SSH:** Manage root credentials, inspect system status, and verify active watchdog supervision (`sdr_watchdog.sh`).
 
+### Operational Tips & Hardware Behavior (v1.1)
+
+* **Prefer 5 GHz Wi-Fi for High Sample Rates:** Connect your SDR client (or configure Wi-Fi Client mode) on **5 GHz** whenever possible. The 5 GHz band avoids 2.4 GHz congestion and provides much higher sustained throughput for **2.0–2.4 MSPS** I/Q streams.
+* **Single-Radio Band Constraint During Scans:** Because the dongle uses a single dual-band Wi-Fi radio (`wlan0`/`wlan1` shared RF chain), if the **5 GHz** band is locked to an active router uplink (Client Mode), the **RF & BT Scanner** will currently scan **2.4 GHz Wi-Fi channels only** to avoid dropping the active 5 GHz connection.
+* **Solid Red Status LED is Normal:** Once `start_main_service.sh` terminates `ARMadb-driver` to free ~43 MB of RAM and release the USB host bus, the chassis LED stays **solid red**. This simply indicates normal 5V power—not a boot or storage error.
+* **USB Tuner Recovery (`USB: MISSING`):** If a sudden 5V power dip causes the RTL-SDR to drop off the USB bus while the SoC stays running, `sdr_watchdog.sh` monitors the daemon, or you can power-cycle the dongle for 5 seconds to re-enumerate the USB port.
 
 ---
 
