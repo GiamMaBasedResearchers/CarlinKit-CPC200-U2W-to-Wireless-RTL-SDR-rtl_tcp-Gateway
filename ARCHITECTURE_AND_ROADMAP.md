@@ -54,7 +54,7 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 
 * **Release `v1.0` — Minimal Headless Bridge *(Current Stable Release)*:**
   * Single static `armv7l` `rtl_tcp` binary (`~635 KB`) + autostart hook in `/script/start_main_service.sh`. Zero extra dependencies, compatible with desktop, Android, and iOS/iPadOS SDR clients.
-- **Phase 1 / Release v1.1 — Smart Gateway & System Management — `[DONE]`:**
+  **Phase 1 / Release v1.1 — Smart Gateway & System Management — `[DONE]`:**
   * Implements **Roadmap Items 1, 6, 8, and 9** using only HTML5, JavaScript, and POSIX `/bin/sh` CGI scripts running on the onboard **`boa`** web server.
   * Delivers a browser-based control panel (CPU/RAM telemetry, one-click `rtl_tcp` restart, IP/Wi-Fi AP & Router Client configuration, SSH password management, Wi-Fi/Bluetooth environmental scanning, event-driven fast boot, and process watchdog) without touching C toolchains.
 * * **Phase 2 / Release v2.0 — Multi-User WebSDR, Remote VPN, Companion APK & Multi-RTL-SDR:**
@@ -64,7 +64,7 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 
 ---
 
-## 4. Complete Technical Roadmap (10 Planned Improvements)
+## 4. Complete Technical Roadmap (12 Planned Improvements)
 
 1. **Web Dashboard (Status, Thermal Telemetry & Restart):**
    Leverage the built-in `boa` web server and CGI scripts (`/tmp/boa/cgi-bin`) to display CPU load, internal SoC temperature (`/sys/class/thermal/thermal_zone0/temp`), RAM usage, kernel uptime, and `rtl_tcp` status, and restart the service with a single click at zero extra memory overhead.
