@@ -57,8 +57,8 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 - **Phase 1 / Release v1.1 — Smart Gateway & System Management — `[DONE]`:**
   * Implements **Roadmap Items 1, 6, 8, and 9** using only HTML5, JavaScript, and POSIX `/bin/sh` CGI scripts running on the onboard **`boa`** web server.
   * Delivers a browser-based control panel (CPU/RAM telemetry, one-click `rtl_tcp` restart, IP/Wi-Fi AP & Router Client configuration, SSH password management, Wi-Fi/Bluetooth environmental scanning, event-driven fast boot, and process watchdog) without touching C toolchains.
-* **Phase 2 / Release `v2.0` — Multi-User WebSDR, Autonomous Feeders & Multi-RTL-SDR:**
-  * Implements **Roadmap Items 2, 3, 4, 5, 7, and 10a** by cross-compiling compact static C daemons (`rtl_mux` multiplexer, TCP-to-WebSocket bridge, and on-demand `/tmp` RAM decoders) paired with client-side JavaScript/WebAssembly DSP, ultra-light spectrum visualization, `.plugin` feeder profiles, and multi-dongle USB hub support.
+* * **Phase 2 / Release v2.0 — Multi-User WebSDR, Remote VPN, Companion APK & Multi-RTL-SDR:**
+  * Implements **Roadmap Items 2, 3, 4, 5, 7, 10a, 11, and 12** by cross-compiling compact static C/Go daemons (`rtl_mux` multiplexer, TCP-to-WebSocket bridge, on-demand `/tmp` RAM decoders, and WireGuard/Tailscale/ZeroTier remote VPN mesh) paired with a dedicated Android Companion APK / PWA, client-side JavaScript/WebAssembly DSP, `.plugin` feeder profiles, and multi-dongle USB hub support.
 * **Phase 3 / Sibling Repository — `CarlinKit-CPC200-U2W-to-Wireless-HackRF-SoapyRemote-Gateway`:**
   * Dedicated repository for **Roadmap Item 10b** (`libhackrf` + `SoapySDR` + `SoapyHackRF` + `SoapyRemote` running in `/tmp` RAM), isolating the SoapySDR toolchain, external 500 mA power wiring, and 2–4 MSPS bandwidth tuning from the RTL-SDR codebase.
 
@@ -103,6 +103,13 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 10. **Multi-SDR Expansion (up to 4 RTL-SDRs) & HackRF One Support:**
     * **Multi-RTL-SDR Array (2× at 2 MHz or up to 4× at 1 MHz each):** Connect up to 4 RTL-SDR dongles via an externally powered USB 2.0 hub (using unique EEPROM serial numbers `00000001`–`00000004`), running dedicated `rtl_tcp` instances or feeders on separate ports (`14423`–`14426`). Four dongles at **1.024 MSPS** generate roughly **8.19 MB/s (~65 Mbps)** combined, staying well within the limits of the USB 2.0 bus and 5 GHz SDIO Wi-Fi (using only ~12 MB of total RAM), enabling simultaneous monitoring of 4 distinct bands (e.g., AIS + ADS-B + 433 MHz Weather + free tuning).
     * **HackRF One Support (2–4 MHz real bandwidth out of 20 MHz theoretical):** Cross-compile `libhackrf`, `SoapySDR`, `SoapyHackRF`, and `SoapyRemote` for `armv7l` (loaded into `/tmp` RAM) with a dedicated external power supply (500 mA), setting the sample rate between **2 MSPS and 4 MSPS** to avoid saturating the single-core Cortex-A7 CPU and the SDIO Wi-Fi bus (which has a real-world ceiling of ~7–12 MB/s compared to the 40 MB/s required at 20 MSPS).
+
+11. **Secure Remote Access & Mesh VPN Tunneling (WireGuard / Tailscale / ZeroTier in `/tmp` RAM):**
+    * Deploy statically compiled ARMv7 VPN clients loaded on-demand into `/tmp` RAM (**Tailscale**, **ZeroTier**, or userspace **WireGuard** / reverse SSH tunnel) to access the Web Dashboard and `rtl_tcp` securely over the Internet from anywhere—bypassing carrier-grade NAT (CGNAT) without router port-forwarding.
+    * Include **Remote Bandwidth Profiles** (e.g., `256 kSPS` / `1.024 MSPS` presets) in the Web UI to ensure smooth I/Q and audio streaming over 4G/5G cellular links.
+12. **Dedicated Android Companion App (APK) & Installable PWA:**
+    * Provide a lightweight **Android APK** (alongside an offline-capable Progressive Web App manifest) featuring automatic mDNS/LAN gateway discovery, one-tap launch into native Android SDR clients (**SDR++**, **SDR Touch**), push alerts for hardware watchdog events (`USB: MISSING` or SoC thermal thresholds), saved frequency/PPM/Bias-T presets, and seamless switching between local Wi-Fi (`192.168.50.2` / LAN) and remote VPN endpoints.
+
 
 ### Release v1.1 Implementation Status (`board/`)
   - **Item 1 (Telemetry & Watchdog Control):** `[DONE]` — Implemented in `index.html`, `sdr.js`, and `gateway.cgi`.
