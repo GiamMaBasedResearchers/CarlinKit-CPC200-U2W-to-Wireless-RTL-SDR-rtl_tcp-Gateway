@@ -10,6 +10,12 @@ By unlocking root SSH access on the dongle's embedded Linux OS and cross-compili
 
 ---
 
+### Release Overview
+* **v1.0 (Core Headless Gateway):** Static ARMv7 `rtl_tcp` binary deployment on `192.168.50.2:14423` for external native SDR clients (SDR++, SDR#, GQRX, iOS/Android).
+* **v1.1 (Embedded Web UI, CGI Control & Watchdog — `[DONE]`):** Added the `board/` firmware payload featuring a lightweight web dashboard (`www/index.html`, `www/sdr.js`), CGI control and streaming endpoints (`cgi-bin/gateway.cgi`, `cgi-bin/stream.cgi`), process supervisor (`script/sdr_watchdog.sh`), and automated startup orchestration (`script/start_main_service.sh`).
+
+---
+
 ## 1. Target Hardware Specifications
 
 While early CPC200-U2W revisions used an Atmel AT91SAM9260 (ARM9), newer hardware revisions (including units shipped with `2022.01.24` firmware) feature a significantly more capable SoC:
@@ -139,6 +145,33 @@ EOF
 
 ---
 
+### Step 3B: Deploy v1.1 Web Dashboard, CGI Gateway & Watchdog (`board/`)
+
+If you want the full **v1.1** feature set—including browser-based control, live status telemetry, HTTP/CGI streaming, and automatic daemon recovery—deploy the `board/` directory structure onto the dongle's filesystem alongside `/usr/sbin/rtl_tcp`:
+
+1. **Repository `board/` Layout:**
+   * `board/cgi-bin/gateway.cgi` & `stream.cgi`: Backend CGI handlers for daemon control, configuration, and I/Q/audio web streaming.
+   * `board/script/start_main_service.sh`: Boot orchestrator that initializes the Wi-Fi AP, releases `ARMadb-driver` RAM, and starts the SDR services.
+   * `board/script/sdr_watchdog.sh`: Background supervisor that monitors `rtl_tcp` and restarts it automatically if a USB disconnect or hang occurs.
+   * `board/www/index.html` & `sdr.js`: Client-side Web Dashboard served directly by the dongle's embedded HTTP server.
+
+2. **Copy `board/` files to the CarlinKit via SCP** (run from your local repository root):
+   ```bash
+   scp board/cgi-bin/* root@192.168.50.2:/www/cgi-bin/
+   scp board/script/* root@192.168.50.2:/script/
+   scp board/www/* root@192.168.50.2:/www/
+   ```
+   *(Note: Depending on your firmware's webroot path—typically `/www` or `/tmp/www`—verify the active HTTP document root with `ps | grep httpd` before copying).*
+
+3. **Set executable permissions on scripts and CGI binaries:**
+   ```bash
+   ssh root@192.168.50.2 "chmod +x /usr/sbin/rtl_tcp /script/start_main_service.sh /script/sdr_watchdog.sh /www/cgi-bin/*.cgi"
+   ```
+
+4. **Reboot or power-cycle** the dongle to initialize the watchdog and web interface.
+
+---
+
 ## 4. Connecting Your SDR Client
 
 Because `rtl_tcp` uses a standard TCP/IP socket protocol, this gateway is natively cross-platform and works seamlessly across **Windows, Linux, macOS, Android, and iOS/iPadOS** (making it especially useful on iPhone and iPad, where direct USB RTL-SDR dongles are unsupported by iOS).
@@ -155,6 +188,23 @@ Because `rtl_tcp` uses a standard TCP/IP socket protocol, this gateway is native
 5. Click **Play / Start** and increase the **RF Gain** slider (e.g., `30–40 dB`, as `RTL-TCP` defaults to `0 dB` gain on initial connection).
 
 > **Streaming Stability Note:** Unlike low-cost Wi-Fi microcontroller bridges that frequently suffer from audio dropouts or sample loss, this gateway leverages the CarlinKit kernel's pre-configured **16 MB TCP send/receive buffers** (`rmem_max` / `wmem_max`) and dual-band Wi-Fi radio, ensuring smooth, uninterrupted I/Q streaming at **1.024–2.4 MSPS** across desktop and mobile clients.
+
+---
+
+## 4B. Using the Embedded Web Dashboard (v1.1)
+
+Once the `board/` payload is installed, you can manage and monitor the gateway directly from any mobile or desktop browser with zero client software required:
+
+1. Connect to the CarlinKit Wi-Fi Access Point (`192.168.50.2`).
+2. Open a web browser and navigate to:
+   ```text
+   http://192.168.50
+   ```
+3. From the web interface (`index.html` + `sdr.js`), you can:
+   * Check real-time hardware, USB tuner, and `rtl_tcp` service status via `gateway.cgi`.
+   * Start, stop, or reconfigure sampling parameters without opening an SSH terminal.
+   * Access browser-based streaming endpoints provided by `stream.cgi` while keeping port `14423` available for native TCP clients.
+
 
 ---
 
