@@ -84,7 +84,9 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 6. **Browser-Based Network & Security Management (AP & Router Client Mode):**
    Create a CGI panel to modify the IP address, Wi-Fi SSID and password (`/etc/hostapd.conf`), and root SSH password (`passwd`), as well as enable **Wi-Fi Client mode (`wpa_supplicant`)** to connect the gateway directly to a home modem/router with Internet access.
 
-7. **Autonomous Feeders & Web-Importable Plugin Architecture:**
+- **v1.1 Web Dashboard, CGI Control & Watchdog — `[DONE]`:** Implemented in `board/` (`www/`, `cgi-bin/`, `script/`).
+
+8. **Autonomous Feeders & Web-Importable Plugin Architecture:**
    Integrate ultra-lightweight C decoders (loaded on-demand into `/tmp` RAM using the 54 MB of free space so flash memory is untouched) paired with **browser-importable `.plugin` configuration files (JSON/INI)** to stream standard data in real time to major providers without recompiling:
    * **AIS (162 MHz):** `AIS-catcher` / `rtl_ais` to **MarineTraffic**, **VesselFinder**, **AISHub** (NMEA UDP/TCP).
    * **ADS-B (1090 MHz):** `readsb` / `dump1090` to **ADSBExchange**, **adsb.lol**, **Flightradar24**, **FlightAware** (Beast/AVR).
@@ -94,12 +96,12 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
    * **Utility Smart Metering (868 MHz W-MBus & Onboard BLE):** `rtl_wmbus` / `wmbusmeters` (water, gas, and electricity meters) paired with onboard **Bluetooth Low Energy (BLE)** sensor scanning to **MQTT / Home Assistant**.
    * **Amateur Radio Propagation & Meteor Scatter (RX-Only):** `rtlsdr-wsprd` / `direwolf` feeding **WSPRnet**, **PSKReporter**, and **APRS-IS**, plus browser client-side decoders for **NAVTEX**, **WEFAX**, **SSTV**, **RTTY/PSK**, and **GRAVES (143.050 MHz)** meteor scatter (**RMOB**).
 
-8. **Wi-Fi & Bluetooth Environmental Scanning (Wardriving / Recon):**
+9. **Wi-Fi & Bluetooth Environmental Scanning (Wardriving / Recon):**
    Utilize the onboard Realtek Wi-Fi (`iw` / `iwlist`) and Bluetooth Classic/BLE (`hcitool scan` / `lescan`) combo chips to perform scans of surrounding Wi-Fi networks and Bluetooth devices/beacons directly from the web dashboard.
 
-9. **Boot Optimization, Watchdog, Calibration & Hardware Stability:**
+10. **Boot Optimization, Watchdog, Calibration & Hardware Stability:**
    Strip unused Bluetooth/CarPlay daemons, replace the fixed `sleep 20` delay with an event-driven Wi-Fi and USB readiness check, add an automatic restart watchdog, support per-dongle persistent **PPM frequency offset**, default **RF Gain**, and **Bias-T** profiles, and validate thermal and 5V power stability under continuous outdoor load.
 
-10. **Multi-SDR Expansion (up to 4 RTL-SDRs) & HackRF One Support:**
+11. **Multi-SDR Expansion (up to 4 RTL-SDRs) & HackRF One Support:**
     * **Multi-RTL-SDR Array (2× at 2 MHz or up to 4× at 1 MHz each):** Connect up to 4 RTL-SDR dongles via an externally powered USB 2.0 hub (using unique EEPROM serial numbers `00000001`–`00000004`), running dedicated `rtl_tcp` instances or feeders on separate ports (`14423`–`14426`). Four dongles at **1.024 MSPS** generate roughly **8.19 MB/s (~65 Mbps)** combined, staying well within the limits of the USB 2.0 bus and 5 GHz SDIO Wi-Fi (using only ~12 MB of total RAM), enabling simultaneous monitoring of 4 distinct bands (e.g., AIS + ADS-B + 433 MHz Weather + free tuning).
     * **HackRF One Support (2–4 MHz real bandwidth out of 20 MHz theoretical):** Cross-compile `libhackrf`, `SoapySDR`, `SoapyHackRF`, and `SoapyRemote` for `armv7l` (loaded into `/tmp` RAM) with a dedicated external power supply (500 mA), setting the sample rate between **2 MSPS and 4 MSPS** to avoid saturating the single-core Cortex-A7 CPU and the SDIO Wi-Fi bus (which has a real-world ceiling of ~7–12 MB/s compared to the 40 MB/s required at 20 MSPS).
