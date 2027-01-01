@@ -68,7 +68,7 @@ To keep the core `rtl_tcp` bridge lightweight, reliable, and easy to deploy, fut
 
 ---
 
-## 4. Complete Technical Roadmap (12 Planned Improvements)
+## 4. Complete Technical Roadmap (13 Planned Improvements)
 
 1. **Web Dashboard (Status, Thermal Telemetry & Restart):**
    Leverage the built-in `boa` web server and CGI scripts (`/tmp/boa/cgi-bin`) to display CPU load, internal SoC temperature (`/sys/class/thermal/thermal_zone0/temp`), RAM usage, kernel uptime, and `rtl_tcp` status, and restart the service with a single click at zero extra memory overhead.
